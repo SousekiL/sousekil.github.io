@@ -195,8 +195,6 @@
     // Films (Beijing film card, How China speaks series, film modal)
     'Films': '短片',
     'Dialect maps': '方言地图',
-    'QR code': '二维码',
-    'Scan in WeChat · 视频号': '微信扫码 · 视频号',
     'Film 4:58': '短片 4:58',
     'article': '文章',
     'Urban data · article 2023 → film 2026': '城市数据 · 2023 年文章 → 2026 年短片',

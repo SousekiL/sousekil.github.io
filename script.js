@@ -349,25 +349,6 @@
     if (event.target === filmModal) closeFilm();
   });
 
-  // WeChat Channels has no public profile page, so its icon opens a QR code instead of a link.
-  const qrButton = document.querySelector('[aria-controls="channels-qr"]');
-  const qrPanel = document.querySelector('#channels-qr');
-  const setQr = (open) => {
-    if (!qrButton || !qrPanel) return;
-    qrPanel.hidden = !open;
-    qrButton.setAttribute('aria-expanded', String(open));
-  };
-  qrButton?.addEventListener('click', (event) => {
-    event.stopPropagation();
-    setQr(qrPanel.hidden);
-  });
-  document.addEventListener('click', (event) => {
-    if (qrPanel && !qrPanel.hidden && !qrPanel.contains(event.target)) setQr(false);
-  });
-  document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') setQr(false);
-  });
-
   const visualArchive = document.querySelector('#ways');
   const openVisualArchiveFromHash = () => {
     if (window.location.hash === '#ways' && visualArchive) visualArchive.open = true;
