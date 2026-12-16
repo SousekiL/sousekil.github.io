@@ -259,6 +259,115 @@
     if (event.target === translationModal) closeModal(translationModal);
   });
 
+  // Films: one vertical player per film. Nothing from YouTube or Bilibili loads until Play is pressed;
+  // Chinese readers default to Bilibili, everyone else to YouTube, and a chosen source is remembered.
+  const filmModal = document.querySelector('#film-modal');
+  const filmLabel = document.querySelector('#film-modal-label');
+  const filmTitle = document.querySelector('#film-modal-title');
+  const SOURCE_KEY = 'felix-film-source';
+  let filmSource = null;
+  try { filmSource = window.localStorage.getItem(SOURCE_KEY); } catch { /* storage blocked */ }
+  const readsChinese = () => document.documentElement.lang === 'zh-Hans' || /^zh/i.test(navigator.language || '');
+  const currentSource = () => (filmSource === 'youtube' || filmSource === 'bilibili' ? filmSource : (readsChinese() ? 'bilibili' : 'youtube'));
+  const embedUrl = (player, source) => (source === 'bilibili'
+    ? `https://player.bilibili.com/player.html?bvid=${player.dataset.bilibili}&autoplay=1&high_quality=1&danmaku=0`
+    : `https://www.youtube-nocookie.com/embed/${player.dataset.youtube}?autoplay=1&rel=0&playsinline=1`);
+
+  const resetPlayers = () => {
+    filmModal?.querySelectorAll('.film-player iframe').forEach((frame) => frame.remove());
+    filmModal?.querySelectorAll('.film-player__poster').forEach((poster) => { poster.hidden = false; });
+  };
+  const playFilm = (player) => {
+    if (!player) return;
+    const source = currentSource();
+    player.querySelector('iframe')?.remove();
+    const frame = document.createElement('iframe');
+    frame.src = embedUrl(player, source);
+    frame.title = `${filmTitle?.textContent || 'Film'} · ${source === 'bilibili' ? 'Bilibili' : 'YouTube'}`;
+    frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+    frame.allowFullscreen = true;
+    frame.referrerPolicy = 'strict-origin-when-cross-origin';
+    player.querySelector('.film-player__poster').hidden = true;
+    player.append(frame);
+  };
+  const syncSourceButtons = () => {
+    filmModal?.querySelectorAll('[data-film-source]').forEach((button) => {
+      button.setAttribute('aria-pressed', String(button.dataset.filmSource === currentSource()));
+    });
+  };
+  const closeFilm = () => {
+    resetPlayers();
+    closeModal(filmModal);
+  };
+  const openFilm = (key) => {
+    if (!filmModal) return;
+    resetPlayers();
+    let active = null;
+    filmModal.querySelectorAll('[data-film-panel]').forEach((panel) => {
+      panel.hidden = panel.dataset.filmPanel !== key;
+      if (!panel.hidden) active = panel;
+    });
+    if (!active) return;
+    const zh = document.documentElement.lang === 'zh-Hans';
+    if (filmLabel) filmLabel.textContent = active.dataset.filmLabel || 'Film';
+    if (filmTitle) {
+      filmTitle.textContent = zh ? active.querySelector('h3')?.textContent : active.dataset.filmTitle;
+      filmTitle.lang = zh ? 'zh-Hans' : 'en';
+    }
+    syncSourceButtons();
+    if (translationModal?.open) closeModal(translationModal);
+    showModal(filmModal);
+    filmModal.scrollTop = 0;
+  };
+
+  document.querySelectorAll('[data-open-film]').forEach((button) => {
+    button.addEventListener('click', (event) => {
+      event.preventDefault();
+      openFilm(button.dataset.openFilm);
+    });
+  });
+  filmModal?.querySelectorAll('.film-player__poster').forEach((poster) => {
+    poster.addEventListener('click', () => playFilm(poster.closest('.film-player')));
+  });
+  filmModal?.querySelectorAll('[data-film-source]').forEach((button) => {
+    button.addEventListener('click', () => {
+      filmSource = button.dataset.filmSource;
+      try { window.localStorage.setItem(SOURCE_KEY, filmSource); } catch { /* storage blocked */ }
+      syncSourceButtons();
+      const player = button.closest('.film-panel__player')?.querySelector('.film-player');
+      if (player?.querySelector('iframe')) playFilm(player);
+    });
+  });
+  // The article preview opens on top; the film closes behind it so only one dialog is left open.
+  filmModal?.querySelectorAll('[data-open-translation]').forEach((button) => button.addEventListener('click', closeFilm));
+  document.querySelector('[data-close-film]')?.addEventListener('click', closeFilm);
+  filmModal?.addEventListener('cancel', (event) => {
+    event.preventDefault();
+    closeFilm();
+  });
+  filmModal?.addEventListener('click', (event) => {
+    if (event.target === filmModal) closeFilm();
+  });
+
+  // WeChat Channels has no public profile page, so its icon opens a QR code instead of a link.
+  const qrButton = document.querySelector('[aria-controls="channels-qr"]');
+  const qrPanel = document.querySelector('#channels-qr');
+  const setQr = (open) => {
+    if (!qrButton || !qrPanel) return;
+    qrPanel.hidden = !open;
+    qrButton.setAttribute('aria-expanded', String(open));
+  };
+  qrButton?.addEventListener('click', (event) => {
+    event.stopPropagation();
+    setQr(qrPanel.hidden);
+  });
+  document.addEventListener('click', (event) => {
+    if (qrPanel && !qrPanel.hidden && !qrPanel.contains(event.target)) setQr(false);
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') setQr(false);
+  });
+
   const visualArchive = document.querySelector('#ways');
   const openVisualArchiveFromHash = () => {
     if (window.location.hash === '#ways' && visualArchive) visualArchive.open = true;
