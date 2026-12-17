@@ -13,6 +13,7 @@
   --signal: #b83c12;
   --blue: #1c2f66;
   --plate: rgba(255, 106, 61, .45);
+  --screen: #050608; /* film black: the backing behind video posters and players, same in both themes */
   --serif: "Archivo", "Helvetica Neue", Arial, sans-serif;
   /* Type scale: every size on the homepage is one of these (see homepage.css). */
   --t-xs: .72rem; --t-sm: .8rem; --t-base: .9rem; --t-md: 1rem; --t-lg: 1.2rem; --t-xl: 1.5rem; --t-2xl: 2.25rem; --t-3xl: clamp(2.8rem, 4.2vw, 3.5rem);
@@ -164,9 +165,9 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .city-photo-card span { bottom: 1.45rem; font-family: var(--serif); font-size: 1.4rem; letter-spacing: -.03em; }
 .city-photo-card small { bottom: .7rem; color: rgba(255, 255, 255, .78); font-size: .55rem; letter-spacing: .08em; text-transform: uppercase; }
 
-.video-modal, .photo-wall-modal, .translation-modal { width: min(calc(100% - 2rem), 1120px); max-height: 90vh; margin: auto; padding: 1.25rem; color: var(--ink); border: 1px solid var(--line); background: var(--paper); }
+.video-modal, .photo-wall-modal, .translation-modal, .film-modal { width: min(calc(100% - 2rem), 1120px); max-height: 90vh; margin: auto; padding: 1.25rem; color: var(--ink); border: 1px solid var(--line); background: var(--paper); }
 .video-modal { width: min(calc(100% - 2rem), 1440px); overflow-y: auto; }
-.video-modal::backdrop, .photo-wall-modal::backdrop, .translation-modal::backdrop { background: rgba(16, 22, 21, .72); backdrop-filter: blur(5px); }
+.video-modal::backdrop, .photo-wall-modal::backdrop, .translation-modal::backdrop, .film-modal::backdrop { background: rgba(16, 22, 21, .72); backdrop-filter: blur(5px); }
 .modal-header { display: flex; justify-content: space-between; align-items: start; gap: 2rem; margin-bottom: 1.35rem; padding-bottom: .8rem; border-bottom: 1px solid var(--line); }
 .modal-header h2 { margin: .4rem 0 0; font-family: var(--serif); font-size: clamp(2rem, 4vw, 3.4rem); font-weight: 400; letter-spacing: -.06em; line-height: .95; }
 .modal-close { flex: 0 0 auto; padding: .45rem 0; color: var(--muted); border: 0; background: none; font: inherit; font-size: .61rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; cursor: pointer; }
