@@ -289,7 +289,8 @@ body.theme-dark .hero--portrait-home .portrait-slot img { filter:brightness(.88)
 .film-source span { color:var(--muted); font-family:var(--mono); font-size:var(--t-xs); letter-spacing:.08em; text-transform:uppercase; }
 .film-source button { min-height:32px; padding:0; color:var(--muted); border:0; border-bottom:2px solid transparent; background:none; font-family:var(--sans); font-size:var(--t-sm); font-weight:500; cursor:pointer; }
 .film-source button[aria-pressed="true"] { color:var(--ink); border-bottom-color:var(--signal); }
-.film-source button:hover { color:var(--signal); }
+.film-source button:hover:not(:disabled) { color:var(--signal); }
+.film-source button:disabled { opacity:.45; cursor:not-allowed; }
 .film-panel__body { min-width:0; }
 .film-panel__body h3 { margin:.45rem 0 0; font-size:var(--t-2xl); font-weight:700; letter-spacing:.01em; line-height:1.2; }
 .film-panel__en { margin:.35rem 0 0; color:var(--muted); font-size:var(--t-md); }

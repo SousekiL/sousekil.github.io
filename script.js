@@ -269,6 +269,9 @@
   try { filmSource = window.localStorage.getItem(SOURCE_KEY); } catch { /* storage blocked */ }
   const readsChinese = () => document.documentElement.lang === 'zh-Hans' || /^zh/i.test(navigator.language || '');
   const currentSource = () => (filmSource === 'youtube' || filmSource === 'bilibili' ? filmSource : (readsChinese() ? 'bilibili' : 'youtube'));
+  // A film can wait for its YouTube release (data-youtube-from); until then it plays from Bilibili only.
+  const youtubeLive = (player) => !player?.dataset.youtubeFrom || Date.now() >= Date.parse(player.dataset.youtubeFrom);
+  const sourceFor = (player) => (youtubeLive(player) ? currentSource() : 'bilibili');
   const embedUrl = (player, source) => (source === 'bilibili'
     ? `https://player.bilibili.com/player.html?bvid=${player.dataset.bilibili}&autoplay=1&high_quality=1&danmaku=0`
     : `https://www.youtube-nocookie.com/embed/${player.dataset.youtube}?autoplay=1&rel=0&playsinline=1`);
@@ -279,7 +282,7 @@
   };
   const playFilm = (player) => {
     if (!player) return;
-    const source = currentSource();
+    const source = sourceFor(player);
     player.querySelector('iframe')?.remove();
     const frame = document.createElement('iframe');
     frame.src = embedUrl(player, source);
@@ -291,8 +294,12 @@
     player.append(frame);
   };
   const syncSourceButtons = () => {
-    filmModal?.querySelectorAll('[data-film-source]').forEach((button) => {
-      button.setAttribute('aria-pressed', String(button.dataset.filmSource === currentSource()));
+    filmModal?.querySelectorAll('.film-panel__player').forEach((box) => {
+      const player = box.querySelector('.film-player');
+      box.querySelectorAll('[data-film-source]').forEach((button) => {
+        button.setAttribute('aria-pressed', String(button.dataset.filmSource === sourceFor(player)));
+        if (button.dataset.filmSource === 'youtube') button.disabled = !youtubeLive(player);
+      });
     });
   };
   const closeFilm = () => {
